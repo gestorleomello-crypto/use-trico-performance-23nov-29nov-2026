@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Performance do Site · Use Tricô</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Performance comercial — fundo branco, verde sofisticado, Fraunces + Inter. KPIs, tabelas comparativas, gráficos interativos. Tema claro. */
+:root{
+  color-scheme:light;
+  --bg:#ffffff; --bg-alt:#f6f8f4; --surface:#ffffff; --ink:#1b2620; --muted:#64706a;
+  --line:#e6eae1; --line-2:#eef1ea; --pine:#1f5b3c; --pine-ink:#184a30; --sage:#8aae96; --sage-soft:#eef4ec;
+  --good:#1f7a4d; --warn:#9a6a16; --warn-bg:#f8efd9; --crit:#a8392a; --crit-bg:#f8e7e2;
+  --shadow:0 1px 2px rgba(27,42,34,.04),0 10px 30px rgba(27,42,34,.05);
+  --serif:"Fraunces",Georgia,"Times New Roman",serif; --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.58;font-size:15.5px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--serif);font-weight:560;text-wrap:balance;line-height:1.1;margin:0;color:var(--pine-ink)}
+h2{font-size:clamp(1.55rem,3.4vw,2.2rem);letter-spacing:-.012em;margin-bottom:.1em}
+h3{font-size:1.1rem;font-weight:600;color:var(--ink)}
+p{margin:.5em 0}
+.eyebrow{font-family:var(--sans);font-weight:700;font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--pine)}
+.lede{color:var(--muted);font-size:1.03rem;max-width:68ch}
+.sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.sticky .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:11px}
+.sticky b{font-family:var(--serif);font-weight:600;color:var(--pine-ink)}
+.tag{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+section{padding-block:40px;border-top:1px solid var(--line)}
+section.alt{background:var(--bg-alt)}
+.hero{padding-block:52px 30px}
+.hero h1{font-size:clamp(2.4rem,6vw,4rem);letter-spacing:-.022em;margin:.14em 0 .2em}
+.hero .sub{display:flex;gap:10px 22px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-top:16px}
+.hero .sub b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:20px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 17px;box-shadow:var(--shadow)}
+.kpi .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.kpi .v{font-family:var(--serif);font-size:1.9rem;font-weight:560;margin-top:5px;font-variant-numeric:tabular-nums;color:var(--pine-ink)}
+.kpi .d{font-size:.8rem;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.delta{font-weight:700;font-variant-numeric:tabular-nums}
+.up{color:var(--good)}.down{color:var(--crit)}.flat{color:var(--warn)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.panel.good{border-left:3px solid var(--good)} .panel.warn{border-left:3px solid var(--warn)}
+.panel h3{margin-bottom:8px} .panel ol,.panel ul{margin:.3em 0 0;padding-left:20px;font-size:.93rem} .panel li{margin:.45em 0}
+.big{font-family:var(--serif);font-size:1.5rem;color:var(--pine-ink);font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);background:var(--surface);margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:10px 13px;text-align:right;border-bottom:1px solid var(--line-2);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:150px}
+thead th{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;background:var(--bg-alt)}
+tbody tr:last-child td{border-bottom:0}
+tr.total td{font-weight:700;background:var(--sage-soft)}
+.pos{color:var(--good);font-weight:650}.neg{color:var(--crit);font-weight:650}
+.chartcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-top:16px}
+.chartcard svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;gap:16px;font-size:.82rem;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hint{font-size:.76rem;color:var(--muted);margin-top:4px}
+.note{background:var(--sage-soft);border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:.88rem;margin-top:16px}
+.note.warn{background:var(--warn-bg)}
+.muted{color:var(--muted)}
+.q{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.q .item{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:0 12px 12px 0;padding:14px 16px;box-shadow:var(--shadow)}
+.q .item p{margin:.2em 0;font-size:.92rem} .q .item .ask{font-weight:650;color:var(--pine-ink)}
+/* barras interativas */
+.bar{transition:opacity .12s} .bar:hover{opacity:.82;cursor:pointer}
+.hotzone{fill:transparent;cursor:pointer}
+#tip{position:fixed;z-index:60;max-width:270px;background:#12201a;color:#fff;border-radius:12px;padding:11px 13px;font-size:.8rem;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.28);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#tip.on{opacity:1;transform:translateY(0)}
+#tip .tt{font-weight:700;font-size:.82rem;margin-bottom:5px;color:#cfe7d8}
+#tip .row{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+#tip .row span:last-child{font-weight:600}
+#tip .ex{margin-top:6px;color:#b9c7bf;font-size:.74rem}
+#tip .vv{color:#8fe0ad;font-weight:700}
+@media (max-width:760px){.two,.q,.three{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="sticky"><div class="wrap"><b><span>Use Tricô</span> — Como foi a semana no site</b><span class="tag"><span>23/11</span> a <span>29/11/2026</span></span></div></div>
+<div id="tip" role="status" aria-live="polite"></div>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Relatório do site · Semana de <span>23/11</span> a <span>29/11</span></div>
+  <h1>Como foi a semana no site</h1>
+  <p class="lede"><span>O site registrou mais compras e mais receita com menos da metade das visitas nesta semana: as visitas foram de <span>38.671</span> para <span>19.126</span> (<span>−51%</span>), as compras que o site registra foram de <span>253</span> para <span>266</span> (<span>+5%</span>) e a receita dessas compras, de <span>R$161,5 mil</span> para <span>R$230,2 mil</span> (<span>+43%</span>). Este relatório mostra, em linguagem simples, o que o site registrou, o que mudou em relação à semana anterior, o que os dados mostram e o que eles não permitem afirmar.</span> Comparamos <b><span>23/11</span> a <span>29/11</span></b> com a semana anterior, <b><span>16/11</span> a <span>22/11</span></b>.</p>
+</header>
+
+<section data-secao="resumo">
+  <div class="eyebrow">Resumo da semana</div>
+  <h2>A semana em números</h2>
+  <p class="lede">Todos os números desta página vêm do <b>Google Analytics</b> (o que o site registra), exceto onde está escrito outra fonte. A receita e as compras daqui são as <b>registradas pelo site</b>: não são o faturamento aprovado da loja nem pedidos com pagamento confirmado.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="k"><span>Receita de compras no site (GA4)</span></div><div class="v"><span>R$230,2 mil</span></div><div class="d">antes <span>R$161,5 mil</span> · <span class="delta up"><span>+43%</span></span></div></div>
+    <div class="kpi"><div class="k"><span>Compras no site (GA4)</span></div><div class="v"><span>266</span></div><div class="d">antes <span>253</span> · <span class="delta up"><span>+5%</span></span></div></div>
+    <div class="kpi"><div class="k"><span>Valor médio por compra (GA4)</span></div><div class="v"><span>R$865</span></div><div class="d">antes <span>R$638</span> · <span class="delta up"><span>+36%</span></span></div></div>
+    <div class="kpi"><div class="k"><span>Receita no site por dia (GA4)</span></div><div class="v"><span>R$32,9 mil</span></div><div class="d">antes <span>R$23,1 mil</span> · <span class="delta up"><span>+43%</span></span></div></div>
+    <div class="kpi"><div class="k"><span>Visitas ao site</span></div><div class="v"><span>19.126</span></div><div class="d">antes <span>38.671</span> · <span class="delta down"><span>−51%</span></span></div></div>
+    <div class="kpi"><div class="k"><span>Visitas que viraram compra</span></div><div class="v"><span>1,39%</span></div><div class="d">antes <span>0,65%</span> · <span class="delta up"><span>+113%</span></span></div></div>
+  </div>
+  <div class="two">
+    <div class="panel good"><h3>O que foi bem</h3><ul>
+      <li><b>Mais compras e mais receita registradas pelo site:</b> as compras foram de <span>253</span> para <span>266</span> (<span>+5%</span>) e a receita dessas compras, de <span>R$161,5 mil</span> para <span>R$230,2 mil</span> (<span>+43%</span>), com média por dia de <span>R$23,1 mil</span> para <span>R$32,9 mil</span>.</li>
+      <li><b>Parcela maior de visitas terminando em compra:</b> de <span>0,65%</span> para <span>1,39%</span> (<span>+0,74 p.p.</span>), com as adições ao carrinho a cada cem visitas indo de <span>4,2</span> para <span>7,6</span> e os inícios de checkout de <span>2,2</span> para <span>4,3</span>.</li>
+      <li><b>Valor médio por compra mais alto:</b> de <span>R$638</span> para <span>R$865</span> (<span>+36%</span>). Na conta da receita do site, a parcela que comprou (<span>R$157,3 mil</span>) e o valor médio (<span>R$64,3 mil</span>) entram como efeito positivo.</li>
+      <li><b>Mais valor registrado nos canais de maior volume:</b> o <span>Meta Ads (Instagram/Facebook pago)</span> ficou <span>+124%</span> em valor, com compras de <span>71</span> para <span>83</span>; <span>Links na bio e outros sites</span> ficou <span>+53%</span>, com compras de <span>37</span> para <span>46</span>; e o <span>Acesso direto (digitou o site)</span>, <span>+68%</span>.</li>
+      <li><b><span>Rio Grande do Sul (RS)</span> registrou mais compras e mais valor:</b> compras de <span>110</span> para <span>133</span> e valor registrado pelo site <span>+86%</span>, com a parcela que comprou de <span>0,72%</span> para <span>1,62%</span> (<span>+0,90</span> p.p.).</li>
+      <li><b>As compras registradas fecham com o total do site nas duas semanas:</b> todas as compras desta semana têm número de pedido próprio (<span>266</span> de <span>266</span>), com <span>0</span> repetidas e <span>0</span> sem número — por isso a comparação entre as semanas é mostrada.</li>
+    </ul></div>
+    <div class="panel warn"><h3>O que merece atenção</h3><ul>
+      <li><b>Menos da metade das visitas:</b> de <span>38.671</span> para <span>19.126</span> (<span>−51%</span>), diferença bem maior que a das outras etapas medidas pelo site. Na conta da receita do site, esse foi o único efeito negativo (<span>R$−153,0 mil</span>).</li>
+      <li><b>A chegada de gente nova caiu mais que o total:</b> visitas de visitantes novos de <span>23.159</span> para <span>8.193</span> (<span>−65%</span>), com a parcela que representam nas visitas indo de <span>61%</span> para <span>42%</span>; responderam por <span>9%</span> do valor que o site registra.</li>
+      <li><b>Menos produto olhado, menos carrinho e menos checkout:</b> visualizações de produto <span>−15%</span> (<span>72.158</span> → <span>61.583</span>), adições ao carrinho <span>−11%</span> (<span>1.630</span> → <span>1.457</span>) e inícios de checkout <span>−1%</span> (<span>832</span> → <span>823</span>).</li>
+      <li><b>Quedas de valor registrado em quatro canais:</b> <span>E-mail / WhatsApp / CRM</span> (<span>−63%</span>), <span>Origem não identificada</span> (<span>−56%</span>), <span>Google Ads</span> (<span>−56%</span>) e <span>Instagram e Facebook (posts/social)</span> (<span>−13%</span>) — os três primeiros com menos de <span>30</span> compras registradas na semana.</li>
+      <li><b>Dois dos cinco estados da tabela registraram menos valor:</b> <span>Paraná (PR)</span> (<span>−28%</span>), também com menos compras (<span>42</span> → <span>30</span>), e <span>Santa Catarina (SC)</span> (<span>−11%</span>, compras de <span>44</span> para <span>42</span>).</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="alt" data-secao="dia">
+  <div class="eyebrow">Dia a dia</div>
+  <h2>Quanto o site registrou de compras em cada dia</h2>
+  <p class="lede">Cada par de barras compara o mesmo dia da semana: a barra escura é esta semana, a clara é a semana anterior. Os valores são a receita de compras registrada pelo site (Google Analytics).</p>
+  <div class="chartcard">
+    <svg id="chartDia" viewBox="0 0 720 270" role="img" aria-label="Receita de compras registrada no site por dia da semana, esta semana comparada com a anterior"></svg>
+    <div class="legend"><span><i style="background:var(--pine)"></i>Esta semana (<span>23/11</span>–<span>29/11</span>)</span><span><i style="background:var(--sage)"></i>Semana anterior (<span>16/11</span>–<span>22/11</span>)</span><span class="muted">valores em reais · passe o mouse ou toque para ver cada dia</span></div>
+  </div>
+  <p class="note"><span>Três dos sete dias ficaram acima do mesmo dia da semana anterior — terça, quinta e sexta — e os outros quatro ficaram abaixo: a segunda praticamente no mesmo nível, e quarta, sábado e domingo com distância maior. O maior valor registrado nesta semana foi na quinta, seguida de terça e quarta; o domingo foi o menor. Os valores são a receita de compras registrada pelo site e mostram <b>quando</b> as compras aconteceram, não por quê.</span></p>
+</section>
+
+<section data-secao="crescimento">
+  <div class="eyebrow">O resultado principal</div>
+  <h2><span>De onde veio o crescimento das compras no site</span></h2>
+  <p class="lede"><span>A receita de compras registrada pelo site foi de <span>R$161,5 mil</span> para <span>R$230,2 mil</span> (<span>+43%</span>), com as compras registradas indo de <span>253</span> para <span>266</span>. Essa variação se separa em três partes, todas medidas pelo próprio site: quantas visitas o site recebeu, que parcela delas terminou em compra e quanto valeu cada compra.</span></p>
+  <div class="two">
+    <div class="panel"><h3>1. Visitas, conversão e valor médio</h3>
+      <p><span>A variação a explicar na receita registrada pelo site é de <span>R$68,7 mil</span>. As visitas caíram (<span>−51%</span>), enquanto a parcela delas que terminou em compra (<span>+0,74 p.p.</span>) e o valor médio por compra (<span>+36%</span>) ficaram acima da semana anterior.</span></p>
+      <ul>
+        <li>Visitas ao site: <b><span>38.671</span> → <span>19.126</span></b>.</li>
+        <li>Visitas que viraram compra: <b><span>0,65%</span> → <span>1,39%</span></b>.</li>
+        <li>Valor médio por compra no site: <b><span>R$638</span> → <span>R$865</span></b>.</li>
+      </ul>
+      <p class="muted" style="font-size:.86rem"><span>Ou seja: pela medida do site, entrou bem menos gente, e ao mesmo tempo uma parcela maior das visitas terminou em compra, com cada compra valendo mais. Esses são os fatos das duas semanas; estes dados não dizem por que isso aconteceu.</span></p>
+    </div>
+    <div class="panel"><h3>2. A conta da diferença</h3>
+      
+      <p>A receita registrada no site é o produto de três coisas: visitas × parte que comprou × valor médio. Separando a diferença entre as semanas:</p>
+      <ul>
+        <li>Efeito das visitas: <b><span>R$−153,0 mil</span></b>.</li>
+        <li>Efeito da conversão: <b><span>R$157,3 mil</span></b>.</li>
+        <li>Efeito do valor médio: <b><span>R$64,3 mil</span></b>.</li>
+      </ul>
+      <p class="muted" style="font-size:.86rem">As três partes somam a diferença total da receita registrada no site (<span>R$68,7 mil</span>). É uma conta, não uma explicação de causa.</p>
+      
+    </div>
+  </div>
+</section>
+
+<section class="alt" data-secao="conversao">
+  <div class="eyebrow">Do que o resultado é feito</div>
+  <h2><span>O site converteu melhor</span></h2>
+  
+  <p class="lede"><span>A parcela de visitas que terminou em compra foi de <span>0,65%</span> para <span>1,39%</span> (<span>+0,74 p.p.</span>). Conversão aqui é só compras ÷ visitas do site: as compras ficaram acima da semana anterior (<span>+5%</span>) e as visitas abaixo (<span>−51%</span>), e os dois movimentos empurram essa razão para cima. Essa mudança pode ser lida em duas partes: mudou <b>quem</b> visitou, ou cada grupo de visitantes passou a comprar mais.</span></p>
+  <div class="two">
+    <div class="panel"><h3>Parte 1 — Mudou quem visitou</h3>
+      <p><span>Esta parte mede quanto a mudança de composição das visitas — entre quem já tinha visitado o site e quem chegou agora — empurrou a conversão, mantendo o comportamento de cada grupo.</span></p>
+      <ul>
+      <li>A parcela de visitas de quem já tinha visitado o site foi de <span>29%</span> para <span>43%</span>; a de visitantes novos, de <span>61%</span> para <span>42%</span>.</li>
+      <li>Essa mudança de composição responde por <span>+0,32 p.p.</span> da variação da conversão, ou <span>45%</span> do total — a menor das duas partes.</li>
+      </ul>
+      <p class="muted" style="font-size:.86rem"><span>Uma parte das visitas não chega classificada como nova nem como recorrente, e fica fora desta divisão: por isso as duas parcelas acima não somam o total das visitas.</span></p>
+    </div>
+    <div class="panel good"><h3><span>Parte 2 — O site converteu melhor de verdade</span></h3>
+      <p><span>Aqui a pergunta é a outra: com a mesma composição de visitas, cada grupo passou a comprar mais?</span></p>
+      <ul>
+      <li>Mantida a composição das visitas, o que cada grupo passou a comprar responde por <span>+0,39 p.p.</span> da variação da conversão, ou <span>55%</span> do total — a maior das duas partes.</li>
+      <li>No site inteiro, a conversão foi de <span>0,65%</span> para <span>1,39%</span>, com as compras registradas indo de <span>253</span> para <span>266</span>.</li>
+      </ul>
+      <p class="muted" style="font-size:.86rem"><span>As duas partes empurraram a conversão para cima. Essa separação é uma conta de composição, não uma explicação de causa, e uma semana sozinha não diz se é movimento ou oscilação.</span></p>
+    </div>
+  </div>
+  
+</section>
+
+<section data-secao="funil">
+  <div class="eyebrow">Do acesso à compra</div>
+  <h2>Como os visitantes avançaram até a compra</h2>
+  
+  <p class="lede">As cinco etapas do caminho no site, da entrada até a compra (dados do Google Analytics).</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Etapa</th><th>Semana anterior</th><th>Esta semana</th><th>Variação</th><th>O que é</th></tr></thead>
+    <tbody>
+      <tr><td><span>Visitas ao site</span></td><td><span>38.671</span></td><td><span>19.126</span></td><td class="neg"><span>−51%</span></td><td style="text-align:left;white-space:normal"><span>quem entrou no site</span></td></tr>
+      <tr><td><span>Visualizações de produto</span></td><td><span>72.158</span></td><td><span>61.583</span></td><td class="neg"><span>−15%</span></td><td style="text-align:left;white-space:normal"><span>produtos olhados</span></td></tr>
+      <tr><td><span>Adições ao carrinho</span></td><td><span>1.630</span></td><td><span>1.457</span></td><td class="neg"><span>−11%</span></td><td style="text-align:left;white-space:normal"><span>produtos postos no carrinho</span></td></tr>
+      <tr><td><span>Inícios de checkout</span></td><td><span>832</span></td><td><span>823</span></td><td class="neg"><span>−1%</span></td><td style="text-align:left;white-space:normal"><span>começaram a finalizar a compra</span></td></tr>
+      <tr><td><span>Compras no site</span></td><td><span>253</span></td><td><span>266</span></td><td class="pos"><span>+5%</span></td><td style="text-align:left;white-space:normal"><span>compras registradas</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span>As visitas foram de <span>38.671</span> para <span>19.126</span> (<span>−51%</span>) e, quanto mais perto da compra, menor foi a diferença contra a semana anterior: visualizações de produto <span>−15%</span> (<span>72.158</span> → <span>61.583</span>), adições ao carrinho <span>−11%</span> (<span>1.630</span> → <span>1.457</span>), inícios de checkout <span>−1%</span> (<span>832</span> → <span>823</span>) e compras registradas <span>+5%</span> (<span>253</span> → <span>266</span>), a única etapa acima da semana anterior. <span class="muted">É o que a medição do site entrega nestas duas semanas, e estes dados não permitem dizer por quê. As etapas servem para comparar as semanas, não para contar as mesmas pessoas avançando de uma etapa para a outra.</span></span></p>
+
+  <h3 style="margin-top:30px">Como evoluiu a conversão</h3>
+  <p class="lede" style="margin-top:4px">Três medidas que mostram se o site aproveitou melhor cada visita. As duas primeiras são quantas vezes aquilo aconteceu a cada 100 visitas; a última é a parcela de visitas que terminou em compra.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Medida</th><th>Semana anterior</th><th>Esta semana</th><th>Variação</th></tr></thead>
+    <tbody>
+      <tr><td><span>Adições ao carrinho (a cada 100 visitas)</span></td><td><span>4,2</span></td><td><span>7,6</span></td><td class="pos"><span>+81%</span></td></tr>
+      <tr><td><span>Inícios de checkout (a cada 100 visitas)</span></td><td><span>2,2</span></td><td><span>4,3</span></td><td class="pos"><span>+100%</span></td></tr>
+      <tr><td><span>Taxa de conversão do site (compras ÷ visitas)</span></td><td><span>0,65%</span></td><td><span>1,39%</span></td><td class="pos"><span>+0,74 p.p.</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span>A cada cem visitas, as adições ao carrinho foram de <span>4,2</span> para <span>7,6</span> e os inícios de checkout de <span>2,2</span> para <span>4,3</span>; a taxa de conversão do site variou <span>+0,74 p.p.</span>. <span class="muted">As duas primeiras contam quantas vezes o evento aconteceu a cada cem visitas — não são porcentagem de pessoas.</span></span></p>
+  
+</section>
+
+<section class="alt" data-secao="canais">
+  <div class="eyebrow">De onde vieram as visitas</div>
+  <h2>Os canais que trouxeram gente</h2>
+  
+  <p class="lede">Aqui agrupamos a origem das visitas em nomes do dia a dia. Só chamamos de "anúncio" o tráfego que veio <b>comprovadamente</b> marcado como pago. Quando a origem não dá para identificar, fica como "origem não identificada" — não chutamos.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Canal</th><th>Visitas ant.→atual</th><th>Compras no site</th><th>Valor (site)</th><th>% que comprou</th><th>Variação do valor</th></tr></thead>
+    <tbody>
+      <tr><td><span>Meta Ads (Instagram/Facebook pago)</span></td><td><span>21.301</span> → <span>10.304</span></td><td><span>71</span> → <span>83</span></td><td><span>R$43,3 mil</span> → <span>R$97,1 mil</span></td><td><span>0,33%</span> → <span>0,81%</span></td><td class="pos"><span>+124%</span></td></tr>
+      <tr><td><span>Acesso direto (digitou o site)</span></td><td><span>1.421</span> → <span>1.279</span></td><td><span>44</span> → <span>38</span></td><td><span>R$24,3 mil</span> → <span>R$40,7 mil</span></td><td><span>3,10%</span> → <span>2,97%</span></td><td class="pos"><span>+68%</span></td></tr>
+      <tr><td><span>Instagram e Facebook (posts/social)</span></td><td><span>9.640</span> → <span>3.845</span></td><td><span>55</span> → <span>49</span></td><td><span>R$40,0 mil</span> → <span>R$34,7 mil</span></td><td><span>0,57%</span> → <span>1,27%</span></td><td class="neg"><span>−13%</span></td></tr>
+      <tr><td><span>Links na bio e outros sites</span></td><td><span>2.291</span> → <span>2.191</span></td><td><span>37</span> → <span>46</span></td><td><span>R$21,3 mil</span> → <span>R$32,5 mil</span></td><td><span>1,62%</span> → <span>2,10%</span></td><td class="pos"><span>+53%</span></td></tr>
+      <tr><td><span>Busca orgânica (Google)</span></td><td><span>342</span> → <span>793</span></td><td><span>3</span> → <span>22</span></td><td><span>R$1,3 mil</span> → <span>R$11,7 mil</span></td><td><span>0,88%</span> → <span>2,77%</span></td><td class="pos"><span>+818%</span></td></tr>
+      <tr><td><span>Google Ads</span></td><td><span>1.294</span> → <span>170</span></td><td><span>22</span> → <span>13</span></td><td><span>R$14,9 mil</span> → <span>R$6,6 mil</span></td><td><span>1,70%</span> → <span>7,65%</span></td><td class="neg"><span>−56%</span></td></tr>
+      <tr><td><span>Origem não identificada</span></td><td><span>669</span> → <span>408</span></td><td><span>15</span> → <span>11</span></td><td><span>R$11,0 mil</span> → <span>R$4,8 mil</span></td><td><span>2,24%</span> → <span>2,70%</span></td><td class="neg"><span>−56%</span></td></tr>
+      <tr><td><span>E-mail / WhatsApp / CRM</span></td><td><span>586</span> → <span>509</span></td><td><span>6</span> → <span>4</span></td><td><span>R$5,4 mil</span> → <span>R$2,0 mil</span></td><td><span>1,02%</span> → <span>0,79%</span></td><td class="neg"><span>−63%</span></td></tr>
+      <tr class="total"><td><span>Total do site</span></td><td><span>38.671</span> → <span>19.126</span></td><td><span>253</span> → <span>266</span></td><td><span>R$161,5 mil</span> → <span>R$230,2 mil</span></td><td><span>0,65%</span> → <span>1,39%</span></td><td class="pos"><span>+43%</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span>O <b><span>Meta Ads (Instagram/Facebook pago)</span></b> segue com a maior parte das visitas e o maior valor registrado pelo site, com menos visitas que na semana anterior (<span>21.301</span> → <span>10.304</span>), compras no site de <span>71</span> para <span>83</span>, parcela que comprou de <span>0,33%</span> para <span>0,81%</span> (<span>+0,47</span> p.p.) e valor <span>+124%</span>. O <b><span>Acesso direto (digitou o site)</span></b> tem a maior parcela que comprou entre os canais com pelo menos <span>30</span> compras na semana (<span>3,10%</span> → <span>2,97%</span>, <span>−0,13</span> p.p.), com menos compras (<span>44</span> → <span>38</span>) e valor <span>+68%</span>. <b><span>Links na bio e outros sites</span></b> registrou mais compras (<span>37</span> → <span>46</span>) com visitas quase iguais (<span>2.291</span> → <span>2.191</span>) e valor <span>+53%</span>. O grupo <b><span>Instagram e Facebook (posts/social)</span></b> recebeu bem menos visitas (<span>9.640</span> → <span>3.845</span>), com compras de <span>55</span> para <span>49</span>, parcela que comprou de <span>0,57%</span> para <span>1,27%</span> e valor <span>−13%</span>. A <b><span>Busca orgânica (Google)</span></b> foi o único canal da tabela com mais visitas (<span>342</span> → <span>793</span>) e teve a maior variação de valor (<span>+818%</span>), sobre <span>22</span> compras nesta semana contra <span>3</span> na anterior — base pequena nas duas. O <b><span>Google Ads</span></b> recebeu bem menos visitas (<span>1.294</span> → <span>170</span>) e aparece com a maior parcela que comprou da tabela (<span>1,70%</span> → <span>7,65%</span>), também sobre poucas compras (<span>13</span>), com valor <span>−56%</span>. As demais quedas de valor estão em <b><span>Origem não identificada</span></b> (<span>−56%</span>) e <b><span>E-mail / WhatsApp / CRM</span></b> (<span>−63%</span>), as duas sobre poucas compras no site. <span class="muted">As compras e os valores desta tabela são os que o site registra: não são a atribuição do Meta Ads nem a venda que a <span>Tray</span> registra. A linha <b><span>Google Ads</span></b> é o tráfego que chegou ao site marcado como mídia paga do Google, não um dado vindo da conta do Google Ads. Canais com menos de <span>30</span> compras na semana sustentam pouco: a parcela que comprou oscila muito nesse volume.</span></span></p>
+  
+</section>
+
+<section data-secao="aparelhos">
+  <div class="eyebrow">Celular, computador e tablet</div>
+  <h2>Em qual aparelho o site registrou compras</h2>
+  
+  <p class="lede">Visitas, compras e valor registrados pelo site nas duas semanas, por tipo de aparelho, com a taxa de conversão de cada um. A pergunta que importa: o resultado veio do celular, do computador ou dos dois?</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Aparelho</th><th>Visitas ant.→atual</th><th>Compras ant.→atual</th><th>Receita site ant.→atual</th><th>Conversão ant.→atual</th><th>Mudança (p.p.)</th></tr></thead>
+    <tbody>
+      <tr><td><span>Celular</span></td><td><span>37.317</span> → <span>18.181</span></td><td><span>221</span> → <span>232</span></td><td><span>R$144,0 mil</span> → <span>R$206,1 mil</span></td><td><span>0,59%</span> → <span>1,28%</span></td><td class="pos"><span>+0,68</span></td></tr>
+      <tr><td><span>Computador</span></td><td><span>1.092</span> → <span>1.219</span></td><td><span>31</span> → <span>33</span></td><td><span>R$16,4 mil</span> → <span>R$23,7 mil</span></td><td><span>2,84%</span> → <span>2,71%</span></td><td class="neg"><span>−0,13</span></td></tr>
+      <tr><td><span>Tablet</span><span class="muted"> *</span></td><td><span>165</span> → <span>97</span></td><td><span>1</span> → <span>1</span></td><td><span>R$1,1 mil</span> → <span>R$380</span></td><td><span>0,61%</span> → <span>1,03%</span></td><td class="pos"><span>+0,42</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span>O volume está no <b><span>Celular</span></b>: as visitas foram de <span>37.317</span> para <span>18.181</span>, as compras registradas de <span>221</span> para <span>232</span> e o valor registrado pelo site de <span>R$144,0 mil</span> para <span>R$206,1 mil</span> (<span>+43%</span>), com a parcela que comprou de <span>0,59%</span> para <span>1,28%</span> (<span>+0,68</span> p.p.). O <b><span>Computador</span></b> foi o único aparelho com mais visitas (<span>1.092</span> → <span>1.219</span>), com compras de <span>31</span> para <span>33</span>, valor de <span>R$16,4 mil</span> para <span>R$23,7 mil</span> (<span>+44%</span>) e parcela que comprou um pouco abaixo da semana anterior (<span>2,84%</span> → <span>2,71%</span>, <span>−0,13</span> p.p.) — ainda assim, a maior entre os aparelhos. <span class="muted">O <b><span>Tablet</span></b> teve <span>97</span> visitas e <span>1</span> compra registrada: volume pequeno demais para leitura.</span></span> Conversão = compras ÷ visitas do mesmo aparelho.</p>
+  
+</section>
+
+<section class="alt" data-secao="estados">
+  <div class="eyebrow">Por estado</div>
+  <h2>De onde vieram as visitas e as compras</h2>
+  
+  <p class="lede">Comportamento no site por estado de quem visitou (Google Analytics), com a taxa de conversão de cada um. É o estado da visita, não o endereço de entrega.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Estado</th><th>Visitas ant.→atual</th><th>Compras ant.→atual</th><th>Receita site ant.→atual</th><th>Conversão ant.→atual</th><th>Mudança (p.p.)</th></tr></thead>
+    <tbody>
+      <tr><td><span>Rio Grande do Sul (RS)</span></td><td><span>15.245</span> → <span>8.186</span></td><td><span>110</span> → <span>133</span></td><td><span>R$65,2 mil</span> → <span>R$121,1 mil</span></td><td><span>0,72%</span> → <span>1,62%</span></td><td class="pos"><span>+0,90</span></td></tr>
+      <tr><td><span>Santa Catarina (SC)</span></td><td><span>6.583</span> → <span>3.040</span></td><td><span>44</span> → <span>42</span></td><td><span>R$29,9 mil</span> → <span>R$26,7 mil</span></td><td><span>0,67%</span> → <span>1,38%</span></td><td class="pos"><span>+0,71</span></td></tr>
+      <tr><td><span>São Paulo (SP)</span></td><td><span>5.644</span> → <span>2.795</span></td><td><span>33</span> → <span>31</span></td><td><span>R$21,9 mil</span> → <span>R$38,2 mil</span></td><td><span>0,58%</span> → <span>1,11%</span></td><td class="pos"><span>+0,52</span></td></tr>
+      <tr><td><span>Paraná (PR)</span></td><td><span>5.735</span> → <span>2.780</span></td><td><span>42</span> → <span>30</span></td><td><span>R$28,2 mil</span> → <span>R$20,4 mil</span></td><td><span>0,73%</span> → <span>1,08%</span></td><td class="pos"><span>+0,35</span></td></tr>
+      <tr><td><span>Minas Gerais (MG)</span></td><td><span>807</span> → <span>572</span></td><td><span>7</span> → <span>9</span></td><td><span>R$5,0 mil</span> → <span>R$6,6 mil</span></td><td><span>0,87%</span> → <span>1,57%</span></td><td class="pos"><span>+0,71</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span><span>Rio Grande do Sul (RS)</span> concentra as visitas e as compras registradas: visitas de <span>15.245</span> para <span>8.186</span>, compras de <span>110</span> para <span>133</span> e valor registrado pelo site <span>+86%</span>, com a parcela que comprou de <span>0,72%</span> para <span>1,62%</span> (<span>+0,90</span> p.p.). Os cinco estados da tabela receberam menos visitas que na semana anterior e todos tiveram parcela maior de visitas comprando: <span>Santa Catarina (SC)</span> (<span>+0,71</span> p.p.), <span>Minas Gerais (MG)</span> (<span>+0,71</span> p.p.), <span>São Paulo (SP)</span> (<span>+0,52</span> p.p.) e <span>Paraná (PR)</span> (<span>+0,35</span> p.p.). Em valor registrado pelo site, as altas estão em <span>Rio Grande do Sul (RS)</span>, <span>São Paulo (SP)</span> (<span>+75%</span>) e <span>Minas Gerais (MG)</span> (<span>+34%</span>); as quedas, em <span>Paraná (PR)</span> (<span>−28%</span>), que também registrou menos compras (<span>42</span> → <span>30</span>), e <span>Santa Catarina (SC)</span> (<span>−11%</span>). <span class="muted">A tabela mostra os cinco estados com mais visitas nesta semana; os demais estados e as visitas sem estado identificado ficam fora dela, então as linhas não somam o total do site. <span>Minas Gerais (MG)</span> tem poucas compras nas duas semanas (<span>7</span> → <span>9</span>) e oscila demais para leitura.</span></span> Conversão = compras ÷ visitas do mesmo estado.</p>
+  
+</section>
+
+<section data-secao="produtos">
+  <div class="eyebrow">O que foi comprado</div>
+  <h2>Os produtos no site</h2>
+  
+  <p class="lede">Métricas de produto do site (Google Analytics), na mesma medida do relatório de Criativos & Produtos. A <b>taxa de compra por visualização</b> = unidades compradas ÷ visualizações da peça. Ela indica quantas unidades foram compradas em relação às visualizações de cada peça.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Produto</th><th>Visualizações</th><th>Unidades</th><th>Receita</th><th>Compra por visualização</th></tr></thead>
+    <tbody>
+      <tr><td><span>Blusa Camila em Tranças Caneladas 100% Algodão com Manga Curta 45027 - UseTricô</span></td><td><span>1.006</span></td><td><span>48</span></td><td><span>R$14.395</span></td><td><span>4,8%</span></td></tr>
+      <tr><td><span>Conjunto Tânia Blusa Manga Curta e Calça Reta em Viscose 5780 - UseTricô</span></td><td><span>1.166</span></td><td><span>12</span></td><td><span>R$8.399</span></td><td><span>1,0%</span></td></tr>
+      <tr><td><span>Camisa Mullet Poá Bianca Linho Italiano Capri 11225  - UseTricô</span></td><td><span>457</span></td><td><span>12</span></td><td><span>R$7.199</span></td><td><span>2,6%</span></td></tr>
+      <tr><td><span>Camisa Biamar em Linho 100% com Bolso Frontal 12276 -  UseTricô</span></td><td><span>509</span></td><td><span>8</span></td><td><span>R$5.887</span></td><td><span>1,6%</span></td></tr>
+      <tr><td><span>Camisa Biamar Manga Curta Viscolinho em Bolso Frontal Barra Arredondada 12349 - UseTricô</span></td><td><span>207</span></td><td><span>12</span></td><td><span>R$5.567</span></td><td><span>5,8%</span></td></tr>
+      <tr><td><span>Casaco Alongado Canelado Algodão Louise 45926 - UseTricô</span></td><td><span>68</span></td><td><span>15</span></td><td><span>R$4.499</span></td><td><span>22,1%</span></td></tr>
+      <tr><td><span>Camisa Mavi em Linho Italiano com Bordado em Coração 93827 - UseTricô</span></td><td><span>447</span></td><td><span>7</span></td><td><span>R$4.199</span></td><td><span>1,6%</span></td></tr>
+      <tr><td><span>Vestido Giovana Linho Italiano Bordado Com Bolso Lateral 94227 - UseTricô</span></td><td><span>200</span></td><td><span>7</span></td><td><span>R$4.199</span></td><td><span>3,5%</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span><span>Blusa Camila em Tranças Caneladas 100% Algodão com Manga Curta 45027 - UseTricô</span> lidera a receita de item registrada pelo site (<span>R$14.395</span>), com <span>48</span> unidades em <span>1.006</span> visualizações e <span>4,8%</span> de compra por visualização. <span>Conjunto Tânia Blusa Manga Curta e Calça Reta em Viscose 5780 - UseTricô</span> teve o maior número de visualizações da lista (<span>1.166</span>), com <span>12</span> unidades e a menor taxa (<span>1,0%</span>). A maior taxa é de <span>Casaco Alongado Canelado Algodão Louise 45926 - UseTricô</span> (<span>22,1%</span>), mas sobre <span>68</span> visualizações — base pequena demais para leitura; tirando essa peça, as maiores taxas são de <span>Camisa Biamar Manga Curta Viscolinho em Bolso Frontal Barra Arredondada 12349 - UseTricô</span> (<span>5,8%</span>) e <span>Blusa Camila em Tranças Caneladas 100% Algodão com Manga Curta 45027 - UseTricô</span>. <span>Camisa Mavi em Linho Italiano com Bordado em Coração 93827 - UseTricô</span> e <span>Vestido Giovana Linho Italiano Bordado Com Bolso Lateral 94227 - UseTricô</span> registraram a mesma receita de item (<span>R$4.199</span>) e as mesmas <span>7</span> unidades, em volumes de visualização diferentes (<span>447</span> e <span>200</span>). <span class="muted">São métricas de item do site: contam unidades e receita por produto, não pedidos, e não se somam ao total de compras do site. A taxa sozinha também não considera estoque, margem nem investimento em cada peça.</span></span> <span class="muted">Estes números são as métricas de item registradas pelo site (GA4).</span></p>
+  
+</section>
+
+<section class="alt" data-secao="novos">
+  <div class="eyebrow">Quem visitou o site</div>
+  <h2>Visitantes novos e quem já tinha visitado o site</h2>
+  
+  <div class="two">
+    <div class="panel"><h3>Quem já tinha visitado o site</h3>
+      <p><span>Quem já tinha visitado o site respondeu pela grande maioria do valor que o site registra e passou a ser a maior parte das visitas identificadas, mesmo tendo recebido menos visitas que na semana anterior.</span></p>
+      <ul>
+        <li>Visitas: <span>10.861</span> → <b><span>8.345</span></b>.</li>
+        <li>Responderam por <b><span>91%</span></b> da receita registrada no site.</li>
+      </ul>
+    </div>
+    <div class="panel warn"><h3>Visitantes novos</h3>
+      <p><span>A chegada de gente nova caiu mais que o total das visitas e passou a ser a menor parte das visitas identificadas; no valor que o site registra, responde pela menor fatia.</span></p>
+      <ul>
+        <li>Visitas: <span>23.159</span> → <b><span>8.193</span></b> (<b><span>−65%</span></b>).</li>
+      <li>Responderam por <span>9%</span> do valor que o site registra, contra <span>91%</span> de quem já tinha visitado o site.</li>
+      <li>A parcela que representam nas visitas foi de <span>61%</span> para <span>42%</span>, enquanto a de quem já tinha visitado o site foi de <span>29%</span> para <span>43%</span>.</li>
+      <li>Quem já tinha visitado o site foi de <span>10.861</span> para <span>8.345</span> visitas (<span>−23%</span>).</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Uma observação técnica importante: quem já tinha visitado o site não é necessariamente quem já tinha comprado.</p>
+  
+</section>
+
+<section data-secao="medidas">
+  <div class="eyebrow">Para não confundir os números</div>
+  <h2>Duas formas de medir, que não se somam</h2>
+  <div class="two">
+    <div class="panel"><h3>Site (Google Analytics)</h3><p class="big"><span>R$230,2 mil</span></p><p class="muted" style="font-size:.86rem">Receita das compras que o site registrou na semana. Mostra o comportamento das visitas; não é o faturamento aprovado da loja.</p></div>
+    <div class="panel"><h3>Meta Ads — atribuição</h3><p class="big"><span>R$202,8 mil</span></p><p class="muted" style="font-size:.86rem">Compras que a ferramenta de anúncios atribui a si. É a conta da plataforma de anúncios, com a régua dela.</p></div>
+  </div>
+  <p class="note warn">⚠️ <b>Esses dois valores medem coisas diferentes e não devem ser somados.</b> O faturamento aprovado da loja (<span>Tray</span>) não faz parte deste relatório. Nenhum dado pessoal de cliente é mostrado aqui.</p>
+  <h3 style="margin-top:26px">As compras registradas pelo site são confiáveis?</h3>
+  <ul>
+    <li>Esta semana: <b><span>266</span></b> compras registradas, <b><span>266</span></b> com número de pedido único, <b><span>0</span></b> sem número e <b><span>0</span></b> repetidas.</li>
+    <li>Semana anterior: <b><span>253</span></b> compras registradas, <b><span>247</span></b> com número de pedido único, <b><span>0</span></b> sem número e <b><span>6</span></b> repetidas.</li>
+  </ul>
+  
+  <p class="note">Nas duas semanas, as compras registradas fecham com o total do site, e as compras sem número de pedido ou com número repetido ficam dentro do limite do método. Por isso a comparação entre as semanas é mostrada.</p>
+  
+</section>
+
+<section data-secao="conclusao">
+  <div class="eyebrow">Conclusão</div>
+  <h2>O site evoluiu?</h2>
+  <div class="q">
+    <div class="item"><p class="ask">O site registrou mais compras?</p><p><span><b>Sim, pela medida do site.</b> As compras registradas foram de <span>253</span> para <span>266</span> (<span>+5%</span>), com receita registrada pelo site de <span>R$161,5 mil</span> para <span>R$230,2 mil</span> (<span>+43%</span>), média por dia de <span>R$23,1 mil</span> para <span>R$32,9 mil</span> e valor médio por compra de <span>R$638</span> para <span>R$865</span> (<span>+36%</span>) — tudo isso com menos da metade das visitas (<span>38.671</span> → <span>19.126</span>).</span></p></div>
+    <div class="item"><p class="ask">O site converteu melhor?</p><p><span><b>Sim, pela medida do site.</b> A conversão foi de <span>0,65%</span> para <span>1,39%</span> (<span>+0,74 p.p.</span>) — compras ÷ visitas, com as compras acima e as visitas abaixo da semana anterior. Na divisão entre quem já tinha visitado o site e quem chegou agora, o comportamento de cada grupo responde pela maior parte da variação (<span>55%</span>) e o restante vem da mudança de composição das visitas (<span>45%</span>). É uma conta de composição, não uma causa.</span></p></div>
+    <div class="item"><p class="ask">Em que aparelho cresceu?</p><p><span>No <span>Celular</span> e no <span>Computador</span>, pela medida do site: o valor registrado foi de <span>R$144,0 mil</span> para <span>R$206,1 mil</span> no celular (<span>+43%</span>) e de <span>R$16,4 mil</span> para <span>R$23,7 mil</span> no computador (<span>+44%</span>). A diferença está na parcela que comprou: no <span>Celular</span> ela subiu (<span>0,59%</span> → <span>1,28%</span>, <span>+0,68</span> p.p.) e no <span>Computador</span> ficou um pouco abaixo (<span>2,84%</span> → <span>2,71%</span>, <span>−0,13</span> p.p.), com quase todo o volume de visitas no celular (<span>18.181</span> contra <span>1.219</span>). <span class="muted">No <span>Tablet</span> o valor registrado ficou abaixo (<span>−65%</span>), sobre <span>1</span> compra registrada — volume pequeno demais para leitura.</span></span></p></div>
+    <div class="item"><p class="ask">Como se divide a diferença da receita?</p><p><span>Na conta da receita do site, a parcela que comprou (<span>R$157,3 mil</span>) e o valor médio por compra (<span>R$64,3 mil</span>) entram como efeito positivo, e as visitas, como efeito negativo (<span>R$−153,0 mil</span>); as três partes somam a diferença entre as semanas (<span>R$68,7 mil</span>). No dia a dia, três dos sete dias ficaram acima do mesmo dia da semana anterior. É uma conta de composição: os dados mostram quando, onde e em que aparelho as compras aconteceram, não por quê.</span></p></div>
+    <div class="item"><p class="ask">O que ficou mais fraco?</p><p><span>A entrada de gente no site: as visitas foram de <span>38.671</span> para <span>19.126</span> (<span>−51%</span>), com a chegada de visitantes novos caindo mais (<span>23.159</span> → <span>8.193</span>, <span>−65%</span>); em número absoluto, visualizações de produto (<span>−15%</span>), adições ao carrinho (<span>−11%</span>) e inícios de checkout (<span>−1%</span>) também ficaram abaixo da semana anterior. Entre os canais, as maiores quedas de valor registrado estão em <span>E-mail / WhatsApp / CRM</span> (<span>−63%</span>), <span>Origem não identificada</span> (<span>−56%</span>) e <span>Google Ads</span> (<span>−56%</span>), os três com poucas compras registradas na semana (<span>4</span>, <span>11</span> e <span>13</span>); com volume maior, o <span>Instagram e Facebook (posts/social)</span> registrou menos valor (<span>−13%</span>). Por estado, <span>Paraná (PR)</span> registrou menos compras (<span>42</span> → <span>30</span>) e menos valor (<span>−28%</span>).</span></p></div>
+    <div class="item"><p class="ask">Dá para confiar nos números?</p><p><span>Os números vêm do Google Analytics, ou seja, do que o site registra. Nesta semana todas as compras registradas têm número de pedido próprio (<span>266</span> de <span>266</span>, com <span>0</span> repetidas e <span>0</span> sem número, contra <span>247</span> de <span>253</span> na semana anterior) e as compras fecham com o total do site nas duas semanas, por isso a comparação entre elas é mostrada. Cinco ressalvas. A primeira: canais, estados e produtos com menos de <span>30</span> compras na semana oscilam muito — servem para descrever o que o site registrou, não para concluir tendência; é o caso de <span>Busca orgânica (Google)</span>, <span>Google Ads</span>, <span>Origem não identificada</span> e <span>E-mail / WhatsApp / CRM</span> entre os canais, de <span>Minas Gerais (MG)</span> entre os estados e do <span>Tablet</span> entre os aparelhos. A segunda: a comparação por estado mostra só os cinco estados com mais visitas e não soma o total do site, e o <span>Origem não identificada</span> responde por parte das visitas (<span>408</span>) e das compras do site (<span>11</span>) — o que não dá para identificar fica declarado assim, sem chute. A terceira: as etapas do caminho até a compra servem para comparar as semanas, não para contar as mesmas pessoas avançando de uma etapa para a outra. A quarta: há duas medidas aqui, a do site (<span>R$230,2 mil</span>) e a atribuição do Meta Ads (<span>R$202,8 mil</span>), que medem coisas diferentes e não se somam; a venda que a <span>Tray</span> registra é outra medida e não faz parte deste relatório, e a linha <span>Google Ads</span> da tabela de canais é tráfego que chegou ao site marcado como mídia paga do Google, não um dado vindo da conta do Google Ads. A quinta: a diferença nas visitas é muito maior que a das outras etapas medidas pelo site, e estes dados não dizem se entrou menos gente, se a composição do tráfego mudou ou se a contagem de visitas mudou — são leituras possíveis, nenhuma delas verificada aqui. Por fim, a separação do que mudou na conversão é uma conta entre composição das visitas e comportamento de cada grupo: os números são fatos, e a causa não está nestes dados.</span></p></div>
+  </div>
+</section>
+
+<div style="padding-block:40px 24px;border-top:1px solid var(--line);text-align:center">
+  <div class="eyebrow" style="color:var(--sage)"><span>Use Tricô</span> · Como foi a semana no site</div>
+  <p class="muted" style="font-size:.84rem;margin-top:6px">Semana de <span>23/11</span> a <span>29/11/2026</span> · comparada com <span>16/11</span> a <span>22/11</span></p>
+</div>
+
+</div>
+
+<script type="application/json" id="dados-graficos">{"classificacoes": [], "dias": [{"a": 31208.67, "b": 30450.13, "d": "Segunda", "dt1": "16/11", "dt2": "23/11"}, {"a": 17664.65, "b": 41209.67, "d": "Terça", "dt1": "17/11", "dt2": "24/11"}, {"a": 42658.3, "b": 37925.33, "d": "Quarta", "dt1": "18/11", "dt2": "25/11"}, {"a": 28912.6, "b": 73174.25, "d": "Quinta", "dt1": "19/11", "dt2": "26/11"}, {"a": 14220.48, "b": 28805.74, "d": "Sexta", "dt1": "20/11", "dt2": "27/11"}, {"a": 19002.16, "b": 12079.63, "d": "Sábado", "dt1": "21/11", "dt2": "28/11"}, {"a": 7845.95, "b": 6528.79, "d": "Domingo", "dt1": "22/11", "dt2": "29/11"}]}</script>
+<script>
+(function(){
+  var dados=JSON.parse(document.getElementById('dados-graficos').textContent);
+  var tip=document.getElementById('tip');
+  var NS='http://www.w3.org/2000/svg';
+  function el(n,at){var e=document.createElementNS(NS,n);for(var k in at)e.setAttribute(k,at[k]);return e;}
+  function fmt(n){return 'R$ '+Math.round(n).toLocaleString('pt-BR');}
+  function fmtE(n){return n===null?'agrupado em demais':'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function pct(a,b){if(!a||b===null)return '—';var v=(b/a-1)*100;return (v>=0?'+':'')+v.toLocaleString('pt-BR',{maximumFractionDigits:0})+'%';}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function passo(max){var bruto=max/4,p=Math.pow(10,Math.floor(Math.log(bruto)/Math.LN10)),m=[1,2,2.5,5,10];for(var i=0;i<m.length;i++){if(m[i]*p>=bruto)return m[i]*p;}return 10*p;}
+  function rotulo(g){return g>=1000?(g/1000).toLocaleString('pt-BR')+'k':String(g);}
+  function showTip(html,x,y){
+    tip.innerHTML=html; tip.classList.add('on');
+    var w=tip.offsetWidth,h=tip.offsetHeight;
+    var px=x+14, py=y+14;
+    if(px+w>window.innerWidth-8) px=x-w-14;
+    if(px<8) px=8;
+    if(py+h>window.innerHeight-8) py=y-h-14;
+    if(py<8) py=8;
+    tip.style.left=px+'px'; tip.style.top=py+'px';
+  }
+  function hideTip(){tip.classList.remove('on');}
+  document.addEventListener('scroll',hideTip,true);
+  document.addEventListener('click',function(e){ if(!e.target.closest('.hotzone')) hideTip(); });
+
+  (function(){
+    var svg=document.getElementById('chartDia'); if(!svg) return;
+    var dias=dados.dias, W=720,H=270,padL=36,padR=8,padT=18,padB=46;
+    var plotW=W-padL-padR, plotH=H-padT-padB, base=padT+plotH;
+    // Sem comparação (integridade ou quebra), o processador zera todo o dia anterior: o tooltip não mostra semana anterior.
+    var semAnterior=dias.every(function(o){return o.a===null;});
+    var maior=0; dias.forEach(function(o){maior=Math.max(maior,o.a||0,o.b||0);}); if(!maior) maior=1;
+    var step=passo(maior), max=Math.ceil(maior/step)*step;
+    for(var g=step;g<=max+step/1000;g+=step){
+      var y=base-(g/max)*plotH;
+      svg.appendChild(el('line',{x1:padL,y1:y,x2:W-padR,y2:y,stroke:'var(--line-2)'}));
+      var t=el('text',{x:4,y:y+3,'font-size':9,fill:'var(--muted)'});t.textContent=rotulo(g);svg.appendChild(t);
+    }
+    var gw=plotW/dias.length, bw=Math.min(26,gw*0.28);
+    dias.forEach(function(o,i){
+      var gx=padL+i*gw, cx=gx+gw/2, xa=cx-bw-3, xb=cx+3;
+      if(o.a!==null){var ha=(o.a/max)*plotH;svg.appendChild(el('rect',{class:'bar',x:xa,y:base-ha,width:bw,height:ha,rx:3,fill:'var(--sage)'}));}
+      if(o.b!==null){var hb=(o.b/max)*plotH;svg.appendChild(el('rect',{class:'bar',x:xb,y:base-hb,width:bw,height:hb,rx:3,fill:'var(--pine)'}));}
+      var lab=el('text',{x:cx,y:base+16,'font-size':10,fill:'var(--muted)','text-anchor':'middle'});lab.textContent=o.d.slice(0,3).toLowerCase();svg.appendChild(lab);
+      if(o.evento){var lv=el('text',{x:cx,y:base+30,'font-size':8.5,fill:'var(--pine)','text-anchor':'middle','font-weight':'700'});lv.textContent=o.evento+' '+o.dt2;svg.appendChild(lv);}
+      var hz=el('rect',{class:'hotzone',x:gx,y:padT,width:gw,height:plotH});
+      function move(e){
+        var html='<div class="tt">'+o.d+' — '+o.dt2+(o.evento?' · '+esc(o.evento):'')+'</div>'+
+          '<div class="row"><span>Esta semana</span><span class="vv">'+fmtE(o.b)+'</span></div>'+
+          (semAnterior?'':'<div class="row"><span>Mesmo dia antes ('+o.dt1+')</span><span>'+fmtE(o.a)+'</span></div>'+
+          '<div class="row"><span>Variação</span><span>'+pct(o.a,o.b)+'</span></div>')+
+          '<div class="ex">Receita de compras registrada pelo site nesse dia (Google Analytics).</div>';
+        showTip(html,e.clientX,e.clientY);
+      }
+      hz.addEventListener('mouseenter',move);hz.addEventListener('mousemove',move);
+      hz.addEventListener('mouseleave',hideTip);
+      hz.addEventListener('click',function(e){e.stopPropagation();move(e);});
+      svg.appendChild(hz);
+    });
+  })();
+
+})();
+</script>
+</body>
+</html>
